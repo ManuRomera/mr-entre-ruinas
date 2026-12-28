@@ -9,6 +9,7 @@
  */
 import { olvidarTodo } from "./memoria.mjs";
 import { ApplicationV2 } from "./compat.mjs";
+import { sanearEstado } from "./permisos.mjs";
 
 export const ID = "mr-entre-ruinas";
 export const SOCKET = `system.${ID}`;
@@ -91,10 +92,9 @@ export function personajes() {
 }
 
 const OPERACIONES = {
-  // Lo que llega por socket se filtra: solo claves conocidas del estado y Estrés de 1 en 1.
+  // Lo que llega por socket se filtra: solo lo que cambian las ventanas del juego, con su tipo, y Estrés de 1 en 1.
   async estado({ cambios }) {
-    const validos = Object.fromEntries(Object.entries(cambios ?? {}).filter(([k]) => k in ESTADO_INICIAL));
-    await game.settings.set(ID, "estado", { ...estado(), ...validos });
+    await game.settings.set(ID, "estado", { ...estado(), ...sanearEstado(cambios) });
   },
   async estres({ uuid, motivo }) {
     const actor = await fromUuid(uuid);
@@ -133,7 +133,7 @@ export async function pedir(op, datos) {
 export const cambiarEstado = cambios => pedir("estado", { cambios });
 
 export function escucharSocket() {
-  game.socket.on(SOCKET, ({ op, datos } = {}) => {
-    if (game.users.activeGM?.isSelf && OPERACIONES[op]) OPERACIONES[op](datos);
+  game.socket.on(SOCKET, ({ op, datos } = {}, remitente) => {
+    if (game.users.activeGM?.isSelf && game.users.get(remitente) && Object.hasOwn(OPERACIONES, op)) OPERACIONES[op](datos ?? {});
   });
 }

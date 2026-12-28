@@ -1,5 +1,9 @@
 # Cambios
 
+## 1.1.1
+
+- **Estado de la mesa protegido.** Cualquiera puede seguir llevando el episodio, pero ya no se puede saltar de temporada ni estropear el estado con datos inválidos.
+
 ## 1.1.0
 
 **Automatismos nuevos**
